@@ -17,7 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "CategoryType.h"
 #include "Message.h"
-#include "Set.h"
+#include "data_structures/Set.h"
 #include "Shop.h"
 #include "Swizzle.h"
 #include "Trade.h"
@@ -55,6 +55,7 @@ class Mission;
 class News;
 class Outfit;
 class Panel;
+class Paragraphs;
 class Person;
 class Phrase;
 class Planet;
@@ -91,7 +92,8 @@ public:
 	static void FinishLoading();
 	// Check for objects that are referred to but never defined.
 	static void CheckReferences();
-	static void LoadSettings();
+	static void SaveCommands();
+	static void LoadCommands();
 	static void LoadShaders();
 	static double GetProgress();
 	// Whether initial game loading is complete (data, sprites and audio are loaded).
@@ -100,8 +102,8 @@ public:
 	// Get the list of resource sources (i.e. plugin folders).
 	static const std::vector<std::filesystem::path> &Sources();
 
-	// Get a reference to the UniverseObjects object.
-	static UniverseObjects &Objects();
+	// Set the reference to the UniverseObjects object.
+	static void SetUniverse(UniverseObjects &universe);
 
 	// Revert any changes that have been made to the universe.
 	static void Revert();
@@ -123,7 +125,7 @@ public:
 	// still alive.
 	static void ResetPersons();
 	// Mark all persons in the given list as dead.
-	static void DestroyPersons(std::vector<std::string> &names);
+	static void DestroyPersons(const std::vector<std::string> &names);
 	// Handle any events that may have been taken against a Person.
 	static void HandleEvent(const ShipEvent &event);
 
@@ -185,9 +187,9 @@ public:
 	static void SetBackgroundPosition(const Point &position);
 	static void SetHaze(const Sprite *sprite, bool allowAnimation);
 
-	static const std::string &Tooltip(const std::string &label);
+	static std::string Tooltip(const std::string &label);
 	static std::string HelpMessage(const std::string &name);
-	static const std::map<std::string, std::string> &HelpTemplates();
+	static const std::map<std::string, Paragraphs> &HelpTemplates();
 
 	static MaskManager &GetMaskManager();
 

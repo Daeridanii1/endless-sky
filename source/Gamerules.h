@@ -33,11 +33,11 @@ class UI;
 // for example, the spawn rate of person ships or whether universal ramscoops are active.
 class Gamerules {
 public:
-	// Defines which disabled fighters can dodge stray projectiles.
-	enum class FighterDodgePolicy : int_fast8_t {
+	// Controls which ships are immune to crossfire.
+	enum class CrossfireImmunity : int_fast8_t {
 		NONE = 0,
-		ONLY_PLAYER,
-		ALL,
+		PLAYER_SHIPS,
+		ALL_SHIPS,
 	};
 
 	// Defines how big the player's active fleet can get.
@@ -89,6 +89,15 @@ public:
 		ALLIED_GOVERNMENT,
 	};
 
+	// Controls which fleets can be pre-spawned when you take off from a planet.
+	enum class TakeOffProtection : int_fast8_t {
+		OFF = 0,
+		// Fleets hostile to the current system won't spawn.
+		LOOSE,
+		// Fleets hostile to the player won't spawn.
+		STRICT,
+	};
+
 
 public:
 	// Identifiers for specific gamerules.
@@ -102,11 +111,17 @@ public:
 	static const std::string DEPRECIATION_MIN;
 	static const std::string DEPRECIATION_CAPTURED;
 	static const std::string DEPRECIATION_PLUNDERED;
+	static const std::string DEPRECIATION_JETTISONED;
 	static const std::string DEPRECIATION_CARGO_IS_PLUNDER;
 	static const std::string DEPRECIATION_DAILY;
 	static const std::string DEPRECIATION_GRACE_PERIOD;
 	static const std::string DEPRECIATION_MAX_AGE;
-	static const std::string FIGHTER_DODGE_POLICY;
+	static const std::string CROSSFIRE_DISABLED_ONLY;
+	static const std::string CROSSFIRE_DISABLED_ONLY_CARRIED;
+	static const std::string CROSSFIRE_RECEIVING;
+	static const std::string CROSSFIRE_RECEIVING_CARRIED;
+	static const std::string CROSSFIRE_CREATING;
+	static const std::string CROSSFIRE_CREATING_CARRIED;
 	static const std::string SYSTEM_DEPARTURE_MIN;
 	static const std::string SYSTEM_ARRIVAL_MIN;
 	static const std::string HABITABLE_BASED_ARRIVAL_DISTANCE;
@@ -139,6 +154,8 @@ public:
 	static const std::string FRIENDLY_FIRE_FIGHTER_PROB_MULT;
 	static const std::string FRIENDLY_FIRE_CARRIER_EXCEPTION;
 	static const std::string FRIENDLY_FIRE_DMG_MULT;
+	static const std::string TAKE_OFF_PROTECTION;
+	static const std::string TAKE_OFF_PROTECTION_DURATION;
 
 
 public:
@@ -186,11 +203,14 @@ public:
 	double DepreciationMin() const;
 	double DepreciationPlundered() const;
 	double DepreciationCaptured() const;
+	std::optional<double> DepreciationJettisoned() const;
 	double DepreciationDaily() const;
 	int DepreciationGracePeriod() const;
 	int DepreciationMaxAge() const;
 	bool DepreciationCargoIsPlunder() const;
-	FighterDodgePolicy FightersHitWhenDisabled() const;
+	bool CrossfireDisabledOnly(bool isCarried) const;
+	CrossfireImmunity CrossfireReceivingImmunity(bool isCarried) const;
+	CrossfireImmunity CrossfireCreatingImmunity(bool isCarried) const;
 	double SystemDepartureMin() const;
 	std::optional<double> SystemArrivalMin() const;
 	bool HabitableBasedArrivalDistance() const;
@@ -223,6 +243,8 @@ public:
 	double FriendlyFireFighterProbMult() const;
 	bool FriendlyFireCarrierException() const;
 	double FriendlyFireDamageMultiplier() const;
+	Gamerules::TakeOffProtection GetTakeOffProtection() const;
+	int TakeOffProtectionDuration() const;
 
 	bool operator==(const Gamerules &other) const;
 
@@ -250,11 +272,17 @@ private:
 		double depreciationMin = .25;
 		double depreciationPlundered = .25;
 		double depreciationCaptured = .25;
+		std::optional<double> depreciationJettisoned;
 		double depreciationDaily = .997;
 		bool depreciationCargoIsPlunder = false;
 		int depreciationGracePeriod = 7;
 		int depreciationMaxAge = 1000;
-		FighterDodgePolicy fighterHitPolicy = FighterDodgePolicy::ALL;
+		bool crossfireDisabledOnly = true;
+		bool crossfireFighterDisabledOnly = true;
+		CrossfireImmunity crossfireReceiving = CrossfireImmunity::NONE;
+		CrossfireImmunity crossfireFighterReceiving = CrossfireImmunity::ALL_SHIPS;
+		CrossfireImmunity crossfireCreating = CrossfireImmunity::NONE;
+		CrossfireImmunity crossfireFighterCreating = CrossfireImmunity::NONE;
 		double systemDepartureMin = 0.;
 		std::optional<double> systemArrivalMin;
 		bool habitableBasedArrivalDistance = true;
@@ -284,14 +312,16 @@ private:
 		double captureSurvivingCrewShares = 1.;
 		int captureMinimumDeathBenefit = 100000;
 		std::optional<double> captureValueBasis;
-		bool lockOnCapture = false;
-		double rewiringCostMultiplier = .7;
+		bool lockOnCapture = true;
+		double rewiringCostMultiplier = 1.;
 		double lockedHullValueMultiplier = .2;
 		double friendlyFireSameGovProb = 0.;
 		double friendlyFireAlliedGovProb = 0.;
 		double friendlyFireFighterMultiplier = 0.;
 		bool friendlyFireCarrierException = false;
 		double friendlyFireDamageMultiplier = 1.;
+		TakeOffProtection takeOffProtection = TakeOffProtection::LOOSE;
+		int takeOffProtectionDuration = 180;
 
 		// Miscellaneous rules that are only used by the game data and not by the engine.
 		std::map<std::string, int> miscRules;
