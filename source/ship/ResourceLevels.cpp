@@ -260,9 +260,6 @@ optional<ResourceLevels::MissingResource> ResourceLevels::CanFire(const Weapon &
 	const ResourceLevels &capacities) const
 {
 	ResourceLevels cost = capacities.FiringCost(weapon);
-	// Weapons are allowed to fully strip the shields of the ship they're on, so treat
-	// them as if they have a firing shield cost of 0.
-	cost.shields = 0.;
 	// Weapons use DoT counters as firing costs.
 	return IsMissing(cost, true);
 }
